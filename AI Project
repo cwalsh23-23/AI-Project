@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Start & Finance Your Company Simulator</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #0f172a;
+      color: white;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 1200px;
+      margin: auto;
+      padding: 30px 0;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 10px;
+      font-size: 42px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #cbd5e1;
+      margin-bottom: 40px;
+      line-height: 1.5;
+    }
+
+    .card {
+      background: #1e293b;
+      padding: 25px;
+      border-radius: 20px;
+      margin-bottom: 30px;
+      box-shadow: 0 0 10px rgba(0,0,0,.4);
+    }
+
+    h2 { margin-top: 0; color: #38bdf8; }
+    h3 { color: #facc15; margin-bottom: 6px; }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      margin-bottom: 5px;
+    }
+
+    select, input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      margin-bottom: 10px;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+
+    button {
+      background: #38bdf8;
+      color: #0f172a;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .result {
+      margin-top: 15px;
+      background: #334155;
+      padding: 15px;
+      border-radius: 10px;
+      line-height: 1.55;
+    }
+
+    .context {
+      background: #0f172a;
+      border-left: 4px solid #38bdf8;
+      padding: 14px;
+      border-radius: 10px;
+      color: #dbeafe;
+      line-height: 1.5;
+      margin-bottom: 15px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(260px,1fr));
+      gap: 15px;
+      margin-top: 15px;
+    }
+
+    .mini {
+      background: #334155;
+      padding: 15px;
+      border-radius: 14px;
+      line-height: 1.45;
+    }
+
+    canvas {
+      background: white;
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 20px;
+    }
+
+    .summary {
+      background: #0284c7;
+      padding: 25px;
+      border-radius: 20px;
+      font-size: 18px;
+      line-height: 1.8;
+    }
+
+    .highlight {
+      color: #facc15;
+      font-weight: bold;
+    }
+
+    .flex {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .flex .card {
+      flex: 1;
+      min-width: 300px;
+    }
+  </style>
+</head>
+
+<body>
+<div class="container">
+
+  <h1>Start & Finance Your Company</h1>
+
+  <p class="subtitle">
+    You are starting a business and need to make three connected financial decisions:
+    legal structure, loan cost, and bond financing impact.
+  </p>
+
+  <div class="flex">
+
+    <!-- ENTITY -->
+    <div class="card">
+      <h2>1. Choose Your Business Entity</h2>
+
+      <div class="context">
+        This choice affects liability, taxes, control, and funding ability.
+      </div>
+
+      <label>What matters most to you?</label>
+      <select id="prioritySelect">
+        <option value="simplicity">Easy setup and simple taxes</option>
+        <option value="liability">Protecting personal assets</option>
+        <option value="capital">Raising large capital</option>
+        <option value="control">Keeping control</option>
+      </select>
+
+      <label>Select Entity Type</label>
+      <select id="entitySelect">
+        <option value="sole">Sole Proprietorship</option>
+        <option value="llc">LLC</option>
+        <option value="corp">Corporation</option>
+      </select>
+
+      <div class="result" id="entityResult"></div>
+      <div class="grid" id="entityComparison"></div>
+    </div>
+
+    <!-- LOAN -->
+    <div class="card">
+      <h2>2. Loan Repayment</h2>
+
+      <div class="context">
+        Loans help fund startups but create interest costs over time.
+      </div>
+
+      <label>Loan Amount ($)</label>
+      <input type="number" id="loanAmount" value="100000" oninput="calculateLoan()">
+
+      <label>Annual Interest Rate (%)</label>
+      <input type="number" id="loanRate" value="6" oninput="calculateLoan()">
+
+      <label>Years</label>
+      <input type="number" id="loanYears" value="10" oninput="calculateLoan()">
+
+      <button onclick="calculateLoan()">Calculate Loan</button>
+
+      <div class="result" id="loanResult"></div>
+    </div>
+
+  </div>
+
+  <!-- BONDS -->
+  <div class="card">
+    <h2>3. Bond Financing & Interest Rates</h2>
+
+    <div class="context">
+      Bonds let companies borrow from investors instead of banks.
+    </div>
+
+    <label>Face Value</label>
+    <input type="number" id="faceValue" value="1000" oninput="calculateBond()">
+
+    <label>Coupon Rate (%)</label>
+    <input type="number" id="couponRate" value="8" oninput="calculateBond()">
+
+    <label>Years</label>
+    <input type="number" id="maturity" value="10" oninput="calculateBond()">
+
+    <label>Market Yield</label>
+    <input type="range" id="ytm" min="1" max="15" value="8" step="0.1" oninput="calculateBond()">
+
+    <p>YTM: <span id="ytmDisplay">8</span>%</p>
+
+    <div class="result" id="bondResult"></div>
+
+    <canvas id="bondChart"></canvas>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="summary">
+    <h2>Final Summary</h2>
+    <p id="finalSummary"></p>
+  </div>
+
+</div>
+
+<script>
+let latestLoan = {payment:0,total:0,interest:0};
+let latestBond = {price:0,status:""};
+let chart;
+
+function updateEntity(){
+  const entity = document.getElementById("entitySelect").value;
+  const priority = document.getElementById("prioritySelect").value;
+
+  const data = {
+    sole:{name:"Sole Proprietorship", liability:"Unlimited liability", taxes:"Simple taxes", capital:"Hard to raise capital", risk:"High risk"},
+    llc:{name:"LLC", liability:"Limited liability", taxes:"Flexible taxes", capital:"Moderate capital access", risk:"Medium risk"},
+    corp:{name:"Corporation", liability:"Limited liability", taxes:"Complex taxes", capital:"High capital access", risk:"Lower personal risk"}
+  };
+
+  document.getElementById("entityResult").innerHTML =
+    `<b>${data[entity].name}</b><br><br>${data[entity].liability}`;
+
+  updateFinalSummary();
+}
+
+function calculateLoan(){
+  const P = +loanAmount.value;
+  const r = (+loanRate.value/100)/12;
+  const n = +loanYears.value*12;
+
+  const payment = r === 0 ? P/n : (P*r)/(1-Math.pow(1+r,-n));
+  const total = payment*n;
+  const interest = total - P;
+
+  latestLoan = {payment,total,interest};
+
+  loanResult.innerHTML =
+    `Monthly: $${payment.toFixed(2)}<br>Total: $${total.toFixed(2)}<br>Interest: $${interest.toFixed(2)}`;
+
+  updateFinalSummary();
+}
+
+function bondPrice(FV,couponRate,years,ytm){
+  const C = FV*couponRate;
+  return C*((1-(1/Math.pow(1+ytm,years)))/ytm) + FV/Math.pow(1+ytm,years);
+}
+
+function calculateBond(){
+  const FV = +faceValue.value;
+  const c = (+couponRate.value/100);
+  const y = +maturity.value;
+  const r = (+ytm.value/100);
+
+  ytmDisplay.innerText = (r*100).toFixed(1);
+
+  const price = bondPrice(FV,c,y,r);
+
+  bondResult.innerHTML = `Bond Price: $${price.toFixed(2)}`;
+
+  updateFinalSummary();
+}
+
+function updateFinalSummary(){
+  finalSummary.innerHTML =
+  `Loan payment: $${latestLoan.payment.toFixed(2)} | Interest: $${latestLoan.interest.toFixed(2)} 
+  | Bond price: $${latestBond.price || 0}`;
+}
+
+entitySelect.onchange = updateEntity;
+prioritySelect.onchange = updateEntity;
+
+updateEntity();
+calculateLoan();
+calculateBond();
+</script>
+
+</body>
+</html>
